@@ -1,0 +1,1905 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FuTfINDER — MVP</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111a2e;
+      --card2:#0f172a;
+      --text:#e8eefc;
+      --muted:#9fb0d0;
+      --brand:#33d17a;
+      --brand2:#4da3ff;
+      --danger:#ff5c7a;
+      --warn:#ffcc66;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:18px;
+      --radius2:14px;
+      --pad:16px;
+      --max:1100px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial;
+      background: radial-gradient(1100px 600px at 20% -10%, rgba(77,163,255,.25), transparent 60%),
+                  radial-gradient(900px 500px at 80% 0%, rgba(51,209,122,.22), transparent 55%),
+                  linear-gradient(180deg, var(--bg), #070b14);
+      color:var(--text);
+      min-height:100vh;
+    }
+    header{
+      position:sticky; top:0; z-index:20;
+      backdrop-filter: blur(10px);
+      background: rgba(11,18,32,.7);
+      border-bottom:1px solid var(--border);
+    }
+    .wrap{max-width:var(--max); margin:0 auto; padding:14px 16px;}
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.2px;
+    }
+    .logo{
+      width:38px; height:38px; border-radius:12px;
+      background: linear-gradient(135deg, var(--brand2), var(--brand));
+      box-shadow: 0 10px 18px rgba(77,163,255,.15);
+      display:grid; place-items:center;
+      font-weight:900; color:#07101f;
+    }
+    .tag{font-size:12px; color:var(--muted)}
+    .grid{
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap:16px;
+      padding: 16px;
+      max-width: var(--max);
+      margin: 0 auto;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr;}
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .head{
+      padding:14px 16px;
+      display:flex; align-items:center; justify-content:space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,.08);
+    }
+    .card .head h2{
+      margin:0; font-size:14px; letter-spacing:.2px;
+      color: #dbe6ff;
+    }
+    .card .body{padding: var(--pad);}
+    .row{display:flex; gap:10px; flex-wrap:wrap;}
+    label{font-size:12px; color:var(--muted); display:block; margin-bottom:6px;}
+    input, select, textarea{
+      width:100%;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      outline:none;
+    }
+    textarea{min-height:76px; resize: vertical;}
+    input::placeholder, textarea::placeholder{color: rgba(159,176,208,.6)}
+    .col{flex:1; min-width:150px;}
+    .btn{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      font-weight:700;
+      transition: transform .05s ease, background .15s ease;
+      user-select:none;
+    }
+    .btn:hover{background: rgba(255,255,255,.10)}
+    .btn:active{transform: translateY(1px)}
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(77,163,255,.95), rgba(51,209,122,.95));
+      color:#07101f;
+      border:none;
+    }
+    .btn.danger{background: rgba(255,92,122,.14); border-color: rgba(255,92,122,.35)}
+    .btn.ghost{background: transparent}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pill strong{color: var(--text)}
+    .sep{height:1px; background: var(--border); margin: 14px 0;}
+    .tabs{
+      display:flex; gap:8px; flex-wrap:wrap;
+      padding: 12px 16px;
+      border-bottom:1px solid var(--border);
+      background: rgba(0,0,0,.08);
+    }
+    .tab{
+      padding: 9px 11px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      cursor:pointer;
+      font-weight:800;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tab.active{
+      background: rgba(77,163,255,.16);
+      border-color: rgba(77,163,255,.35);
+      color: #dbe6ff;
+    }
+
+    .list{display:flex; flex-direction:column; gap:12px;}
+    .item{
+      border:1px solid var(--border);
+      border-radius: var(--radius2);
+      background: rgba(255,255,255,.03);
+      padding: 12px;
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      justify-content:space-between;
+    }
+    .item .meta{flex:1;}
+    .title{
+      font-weight:900;
+      margin:0 0 6px 0;
+      letter-spacing:.2px;
+    }
+    .sub{
+      font-size: 12px;
+      color: var(--muted);
+      margin:0 0 8px 0;
+      line-height:1.35;
+    }
+    .badges{display:flex; flex-wrap:wrap; gap:8px;}
+    .badge{
+      font-size:12px;
+      padding:6px 9px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+    }
+    .badge.good{border-color: rgba(51,209,122,.35); background: rgba(51,209,122,.10); color:#baf3d2;}
+    .badge.blue{border-color: rgba(77,163,255,.35); background: rgba(77,163,255,.10); color:#cfe6ff;}
+    .badge.warn{border-color: rgba(255,204,102,.35); background: rgba(255,204,102,.10); color:#ffe7b3;}
+    .right{display:flex; flex-direction:column; gap:8px; min-width: 140px; align-items:stretch;}
+    .small{font-size:12px; color:var(--muted)}
+    .kpi{
+      display:grid; grid-template-columns: repeat(3, 1fr); gap:10px;
+      padding: 12px 16px;
+    }
+    .kpi .box{
+      border:1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,.03);
+    }
+    .kpi .box .n{font-weight:900; font-size:18px;}
+    .kpi .box .l{font-size:12px; color:var(--muted)}
+    .footer{
+      max-width: var(--max);
+      margin: 18px auto 30px;
+      padding: 0 16px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .modal{
+      position: fixed; inset:0; display:none;
+      background: rgba(0,0,0,.55);
+      align-items:center; justify-content:center;
+      z-index: 50;
+      padding: 18px;
+    }
+    .modal.open{display:flex;}
+    .modal .panel{
+      width: min(720px, 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modal .panel .head{
+      padding: 12px 14px;
+      display:flex; align-items:center; justify-content:space-between;
+      border-bottom:1px solid var(--border);
+      background: rgba(0,0,0,.10);
+    }
+    .modal .panel .head .t{
+      display:flex; flex-direction:column;
+      gap:2px;
+    }
+    .modal .panel .head h3{margin:0; font-size:14px;}
+    .modal .panel .head .s{margin:0; font-size:12px; color:var(--muted)}
+    .chat{
+      padding: 12px 14px;
+      height: 320px;
+      overflow:auto;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      background: rgba(0,0,0,.10);
+    }
+    .msg{
+      max-width: 78%;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      line-height: 1.35;
+      font-size: 13px;
+    }
+    .msg.me{
+      align-self:flex-end;
+      border-color: rgba(51,209,122,.35);
+      background: rgba(51,209,122,.10);
+      color: #dff9ec;
+    }
+    .msg .mmeta{font-size:11px; color: rgba(159,176,208,.85); margin-bottom:4px;}
+    .composer{
+      padding: 12px 14px;
+      display:flex; gap:10px;
+      border-top:1px solid var(--border);
+      background: rgba(0,0,0,.10);
+    }
+    .composer input{flex:1;}
+    .hint{
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .toast{
+      position: fixed;
+      bottom: 16px; left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,.7);
+      border:1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      display:none;
+      z-index: 60;
+    }
+    .toast.show{display:block;}
+    .mono{font-family: var(--mono);}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">⚽</div>
+        <div>
+          <div>FuTfINDER <span class="tag">MVP (HTML + LocalStorage)</span></div>
+          <div class="tag">Match para fútbol 5: “me falta 1” / “estoy para jugar”.</div>
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn ghost" id="btnDemo">Cargar demo</button>
+        <button class="btn" id="btnExport">Exportar</button>
+        <button class="btn" id="btnImport">Importar</button>
+        <button class="btn danger" id="btnReset">Reset</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="grid">
+  <!-- Left: Perfil + Publicar -->
+  <section class="card">
+    <div class="head">
+      <h2>Tu perfil (rápido, sin vueltas)</h2>
+      <span class="pill" id="pillStatus">Estado: <strong>—</strong></span>
+    </div>
+    <div class="body">
+      <div class="row">
+        <div class="col">
+          <label>Nombre</label>
+          <input id="pName" placeholder="Ej: Valen" />
+        </div>
+        <div class="col">
+          <label>Barrio / Zona</label>
+          <input id="pZone" placeholder="Ej: San Miguel / Palermo / Pilar" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <div class="col">
+          <label>Posición</label>
+          <select id="pPos">
+            <option value="Mixto">Mixto</option>
+            <option value="Arquero">Arquero</option>
+            <option value="Defensor">Defensor</option>
+            <option value="Mediocampista">Mediocampista</option>
+            <option value="Delantero">Delantero</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Nivel (1–5)</label>
+          <select id="pLevel">
+            <option value="1">1 (tranqui)</option>
+            <option value="2">2</option>
+            <option value="3" selected>3 (promedio)</option>
+            <option value="4">4</option>
+            <option value="5">5 (picante)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <div class="col">
+          <label>Disponibilidad</label>
+          <select id="pAvail">
+            <option value="Hoy">Hoy</option>
+            <option value="Esta semana" selected>Esta semana</option>
+            <option value="Finde">Finde</option>
+            <option value="Flexible">Flexible</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Estoy para jugar ahora</label>
+          <select id="pNow">
+            <option value="no" selected>No</option>
+            <option value="si">Sí (modo “caigo con canilleras”)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="btnSaveProfile">Guardar perfil</button>
+        <button class="btn" id="btnQuickMatch">Buscar match</button>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="head" style="padding:0 0 10px 0; border:none; background:transparent;">
+        <h2 style="margin:0; font-size:14px;">Publicar partido (si sos el grupo)</h2>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label>Cancha / Lugar</label>
+          <input id="gPlace" placeholder="Ej: Cancha Don Pepe" />
+        </div>
+        <div class="col">
+          <label>Zona</label>
+          <input id="gZone" placeholder="Ej: Palermo / Pilar" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <div class="col">
+          <label>Día</label>
+          <input id="gDate" type="date" />
+        </div>
+        <div class="col">
+          <label>Hora</label>
+          <input id="gTime" type="time" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <div class="col">
+          <label>Faltan</label>
+          <select id="gNeed">
+            <option value="1" selected>1 jugador</option>
+            <option value="2">2 jugadores</option>
+            <option value="3">3 jugadores</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Nivel recomendado</label>
+          <select id="gLevel">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <div class="col">
+          <label>Comentario</label>
+          <textarea id="gNote" placeholder="Ej: somos tranqui, llevá remera clara."></textarea>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <button class="btn primary" id="btnCreateGame">Publicar “me falta 1”</button>
+      </div>
+
+      <div class="hint">Tip: esto guarda todo en tu navegador (LocalStorage). Para probar con amigos, usen todos la misma compu o exporten/importen.</div>
+    </div>
+  </section>
+
+  <!-- Right: Tabs + Lists -->
+  <section class="card">
+    <div class="head">
+      <h2>FuTfINDER</h2>
+      <span class="pill">Modo: <strong id="modeLabel">Busco partido</strong></span>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="games">Partidos cerca</div>
+      <div class="tab" data-tab="players">Jugadores disponibles</div>
+      <div class="tab" data-tab="requests">Solicitudes</div>
+      <div class="tab" data-tab="matches">Matches</div>
+    </div>
+
+    <div class="kpi">
+      <div class="box">
+        <div class="n" id="kGames">0</div>
+        <div class="l">partidos publicados</div>
+      </div>
+      <div class="box">
+        <div class="n" id="kPlayers">0</div>
+        <div class="l">jugadores “para jugar”</div>
+      </div>
+      <div class="box">
+        <div class="n" id="kMatches">0</div>
+        <div class="l">matches confirmados</div>
+      </div>
+    </div>
+
+    <div class="body">
+      <!-- Filters -->
+      <div class="row">
+        <div class="col">
+          <label>Filtrar por zona</label>
+          <input id="fZone" placeholder="Ej: Palermo" />
+        </div>
+        <div class="col">
+          <label>Filtrar por nivel</label>
+          <select id="fLevel">
+            <option value="">Cualquiera</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>&nbsp;</label>
+          <button class="btn" id="btnApplyFilters">Aplicar filtros</button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <div id="tab_games" class="tabPane">
+        <div class="list" id="gamesList"></div>
+      </div>
+      <div id="tab_players" class="tabPane" style="display:none;">
+        <div class="list" id="playersList"></div>
+      </div>
+      <div id="tab_requests" class="tabPane" style="display:none;">
+        <div class="list" id="requestsList"></div>
+      </div>
+      <div id="tab_matches" class="tabPane" style="display:none;">
+        <div class="list" id="matchesList"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="footer">
+  <div class="mono">MVP local • Sin servidor • Datos guardados en tu navegador.</div>
+  <div>Cuando lo quieras “real”, lo migramos a Firebase y ya se vuelve multiusuario con login, push, chat real y GPS.</div>
+</div>
+
+<!-- Chat modal -->
+<div class="modal" id="chatModal">
+  <div class="panel">
+    <div class="head">
+      <div class="t">
+        <h3 id="chatTitle">Chat</h3>
+        <p class="s" id="chatSub">—</p>
+      </div>
+      <button class="btn" id="btnCloseChat">Cerrar</button>
+    </div>
+    <div class="chat" id="chatBox"></div>
+    <div class="composer">
+      <input id="chatInput" placeholder="Escribí algo… (ej: caigo 20:55)" />
+      <button class="btn primary" id="btnSendMsg">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Listo</div>
+
+<script>
+/** ==========================
+ *  FuTfINDER — MVP local
+ *  Datos: LocalStorage
+ *  ========================== */
+
+const LS_KEY = "futfinder_v1";
+
+const $ = (id) => document.getElementById(id);
+
+function nowISO(){
+  const d = new Date();
+  return d.toISOString();
+}
+function uid(){
+  return "id_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+}
+function norm(s){
+  return (s || "").toString().trim().toLowerCase();
+}
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 1600);
+}
+
+function loadState(){
+  const raw = localStorage.getItem(LS_KEY);
+  if(!raw){
+    return {
+      me: {
+        id: uid(),
+        name: "",
+        zone: "",
+        pos: "Mixto",
+        level: "3",
+        avail: "Esta semana",
+        now: "no",
+        createdAt: nowISO(),
+        updatedAt: nowISO(),
+      },
+      players: [],
+      games: [],
+      requests: [], // join/invite requests
+      matches: [],  // confirmed
+      chats: {}     // chatId -> [{from, text, at}]
+    };
+  }
+  try { return JSON.parse(raw); }
+  catch(e){
+    console.warn("State corrupto, reseteando", e);
+    localStorage.removeItem(LS_KEY);
+    return loadState();
+  }
+}
+function saveState(){
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+  syncKPIs();
+}
+
+let state = loadState();
+let activeTab = "games";
+let activeChatId = null;
+
+function syncProfileUI(){
+  $("pName").value = state.me.name || "";
+  $("pZone").value = state.me.zone || "";
+  $("pPos").value = state.me.pos || "Mixto";
+  $("pLevel").value = state.me.level || "3";
+  $("pAvail").value = state.me.avail || "Esta semana";
+  $("pNow").value = state.me.now || "no";
+  $("pillStatus").innerHTML = `Estado: <strong>${state.me.now === "si" ? "Estoy para jugar" : "Normal"}</strong>`;
+}
+function upsertMeAsPlayer(){
+  // guardar "yo" dentro de players para que otros “me vean” (en demo)
+  const me = {
+    id: state.me.id,
+    name: state.me.name || "Jugador anónimo",
+    zone: state.me.zone || "Sin zona",
+    pos: state.me.pos,
+    level: state.me.level,
+    avail: state.me.avail,
+    now: state.me.now,
+    updatedAt: nowISO()
+  };
+  const idx = state.players.findIndex(p => p.id === me.id);
+  if(idx >= 0) state.players[idx] = me;
+  else state.players.unshift(me);
+}
+
+function syncKPIs(){
+  $("kGames").textContent = state.games.length.toString();
+  $("kPlayers").textContent = state.players.filter(p => p.now === "si").length.toString();
+  $("kMatches").textContent = state.matches.length.toString();
+}
+
+function setModeLabel(){
+  const label = (activeTab === "players") ? "Busco jugador" : "Busco partido";
+  $("modeLabel").textContent = label;
+}
+
+function switchTab(tab){
+  activeTab = tab;
+  setModeLabel();
+
+  document.querySelectorAll(".tab").forEach(el=>{
+    el.classList.toggle("active", el.dataset.tab === tab);
+  });
+  ["games","players","requests","matches"].forEach(t=>{
+    $("tab_"+t).style.display = (t===tab) ? "block" : "none";
+  });
+
+  renderAll();
+}
+
+function applyFilters(items, type){
+  const z = norm($("fZone").value);
+  const lvl = $("fLevel").value;
+
+  return items.filter(it=>{
+    const iz = norm(it.zone || it.gZone || "");
+    const passZone = !z || iz.includes(z);
+    let passLvl = true;
+    if(lvl){
+      if(type === "game") passLvl = (it.level === lvl);
+      if(type === "player") passLvl = (it.level === lvl);
+    }
+    return passZone && passLvl;
+  });
+}
+
+function badge(text, cls=""){
+  return `<span class="badge ${cls}">${text}</span>`;
+}
+
+function formatGame(g){
+  const dt = (g.date && g.time) ? `${g.date} ${g.time}` : "Sin fecha";
+  const open = Math.max(0, parseInt(g.need,10) - (g.filled||0));
+  return `
+    <div class="item">
+      <div class="meta">
+        <div class="title">${g.place || "Cancha"} — ${g.zone || "Zona"}</div>
+        <div class="sub">${dt} • Publicado por <b>${g.ownerName || "Grupo"}</b><br>${g.note ? g.note : ""}</div>
+        <div class="badges">
+          ${badge("Faltan "+open, open>0 ? "warn":"good")}
+          ${badge("Nivel "+g.level, "blue")}
+          ${badge("ID "+g.id.slice(-6), "")}
+        </div>
+      </div>
+      <div class="right">
+        <button class="btn primary" data-action="joinGame" data-id="${g.id}">Quiero entrar</button>
+        <button class="btn" data-action="openChatGame" data-id="${g.id}">Chat</button>
+        <button class="btn danger" data-action="deleteGame" data-id="${g.id}">Borrar</button>
+      </div>
+    </div>
+  `;
+}
+
+function formatPlayer(p){
+  return `
+    <div class="item">
+      <div class="meta">
+        <div class="title">${p.name || "Jugador"} — ${p.zone || "Zona"}</div>
+        <div class="sub">Posición: <b>${p.pos}</b> • Nivel: <b>${p.level}</b> • Disp: <b>${p.avail}</b></div>
+        <div class="badges">
+          ${badge(p.now === "si" ? "Para jugar ahora" : "No urgente", p.now==="si"?"good":"")}
+          ${badge("Pos "+p.pos, "")}
+          ${badge("ID "+p.id.slice(-6), "")}
+        </div>
+      </div>
+      <div class="right">
+        <button class="btn primary" data-action="invitePlayer" data-id="${p.id}">Invitar</button>
+        <button class="btn" data-action="openChatPlayer" data-id="${p.id}">Chat</button>
+      </div>
+    </div>
+  `;
+}
+
+function formatRequest(r){
+  const typeLabel = r.type === "join" ? "Solicitud para unirse" : "Invitación a jugador";
+  const status = r.status || "pendiente";
+  const statusBadge = status === "pendiente" ? badge("Pendiente","warn") : status === "aceptada" ? badge("Aceptada","good") : badge("Rechazada","");
+  return `
+    <div class="item">
+      <div class="meta">
+        <div class="title">${typeLabel}</div>
+        <div class="sub">
+          <b>${r.fromName}</b> → <b>${r.toName}</b><br>
+          ${r.context || ""}
+        </div>
+        <div class="badges">
+          ${statusBadge}
+          ${badge("ID "+r.id.slice(-6))}
+        </div>
+      </div>
+      <div class="right">
+        ${status === "pendiente" ? `
+          <button class="btn primary" data-action="acceptReq" data-id="${r.id}">Aceptar</button>
+          <button class="btn" data-action="rejectReq" data-id="${r.id}">Rechazar</button>
+        ` : `
+          <button class="btn" data-action="openChatReq" data-id="${r.id}">Chat</button>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function formatMatch(m){
+  return `
+    <div class="item">
+      <div class="meta">
+        <div class="title">Match confirmado ✅</div>
+        <div class="sub">${m.summary}</div>
+        <div class="badges">
+          ${badge("Creado "+m.createdAt.split("T")[0], "good")}
+          ${badge("ID "+m.id.slice(-6))}
+        </div>
+      </div>
+      <div class="right">
+        <button class="btn" data-action="openChatMatch" data-id="${m.id}">Chat</button>
+        <button class="btn danger" data-action="deleteMatch" data-id="${m.id}">Borrar</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderAll(){
+  renderGames();
+  renderPlayers();
+  renderRequests();
+  renderMatches();
+}
+
+function renderGames(){
+  const list = $("gamesList");
+  const items = applyFilters(state.games, "game");
+  if(items.length === 0){
+    list.innerHTML = `<div class="small">No hay partidos. Publicá uno y hacete el héroe del “me falta 1”.</div>`;
+    return;
+  }
+  list.innerHTML = items.map(formatGame).join("");
+}
+
+function renderPlayers(){
+  const list = $("playersList");
+  // no muestro duplicado si no guardaste perfil
+  const items = applyFilters(state.players, "player");
+  if(items.length === 0){
+    list.innerHTML = `<div class="small">No hay jugadores “para jugar”. Guardá tu perfil y activá “Estoy para jugar ahora”.</div>`;
+    return;
+  }
+  list.innerHTML = items.map(formatPlayer).join("");
+}
+
+function renderRequests(){
+  const list = $("requestsList");
+  if(state.requests.length === 0){
+    list.innerHTML = `<div class="small">Todavía no hay solicitudes. Un poco de hambre de gol, por favor.</div>`;
+    return;
+  }
+  list.innerHTML = state.requests.map(formatRequest).join("");
+}
+
+function renderMatches(){
+  const list = $("matchesList");
+  if(state.matches.length === 0){
+    list.innerHTML = `<div class="small">Aún no hay matches. Tranquilo: Roma no se armó en un día… y el 5 tampoco.</div>`;
+    return;
+  }
+  list.innerHTML = state.matches.map(formatMatch).join("");
+}
+
+/** ======= Actions ======= */
+
+function saveProfile(){
+  state.me.name = $("pName").value.trim();
+  state.me.zone = $("pZone").value.trim();
+  state.me.pos = $("pPos").value;
+  state.me.level = $("pLevel").value;
+  state.me.avail = $("pAvail").value;
+  state.me.now = $("pNow").value;
+  state.me.updatedAt = nowISO();
+
+  if(!state.me.name) state.me.name = "Valen (sin nombre)";
+  if(!state.me.zone) state.me.zone = "Argentina (modo misterio)";
+
+  upsertMeAsPlayer();
+  saveState();
+  syncProfileUI();
+  renderAll();
+  toast("Perfil guardado");
+}
+
+function createGame(){
+  const g = {
+    id: uid(),
+    ownerId: state.me.id,
+    ownerName: state.me.name || "Grupo",
+    place: $("gPlace").value.trim() || "Cancha",
+    zone: $("gZone").value.trim() || (state.me.zone || "Zona"),
+    date: $("gDate").value || "",
+    time: $("gTime").value || "",
+    need: $("gNeed").value,
+    filled: 0,
+    level: $("gLevel").value,
+    note: $("gNote").value.trim(),
+    createdAt: nowISO()
+  };
+  state.games.unshift(g);
+  saveState();
+  renderGames();
+  toast("Partido publicado");
+}
+
+function requestJoinGame(gameId){
+  const g = state.games.find(x=>x.id===gameId);
+  if(!g){toast("No existe"); return;}
+  const open = Math.max(0, parseInt(g.need,10) - (g.filled||0));
+  if(open <= 0){ toast("Ya está completo"); return; }
+
+  const r = {
+    id: uid(),
+    type: "join",
+    fromId: state.me.id,
+    fromName: state.me.name || "Jugador",
+    toId: g.ownerId,
+    toName: g.ownerName || "Grupo",
+    gameId: g.id,
+    status: "pendiente",
+    context: `Quiere sumarse a: <b>${g.place}</b> (${g.zone}) ${g.date||""} ${g.time||""} • Nivel ${g.level}`,
+    createdAt: nowISO()
+  };
+  state.requests.unshift(r);
+  saveState();
+  renderRequests();
+  toast("Solicitud enviada");
+  switchTab("requests");
+}
+
+function invitePlayer(playerId){
+  const p = state.players.find(x=>x.id===playerId);
+  if(!p){toast("No existe"); return;}
+  const r = {
+    id: uid(),
+    type: "invite",
+    fromId: state.me.id,
+    fromName: state.me.name || "Grupo",
+    toId: p.id,
+    toName: p.name || "Jugador",
+    playerId: p.id,
+    status: "pendiente",
+    context: `Invitación desde <b>${state.me.zone||"Zona"}</b> • Pos buscada: ${state.me.pos} • Nivel aprox: ${state.me.level}`,
+    createdAt: nowISO()
+  };
+  state.requests.unshift(r);
+  saveState();
+  renderRequests();
+  toast("Invitación enviada");
+  switchTab("requests");
+}
+
+function acceptReq(reqId){
+  const r = state.requests.find(x=>x.id===reqId);
+  if(!r || r.status!=="pendiente") return;
+
+  r.status = "aceptada";
+
+  // crear match + chat
+  const matchId = uid();
+  let summary = "";
+  if(r.type === "join"){
+    const g = state.games.find(x=>x.id===r.gameId);
+    if(g){
+      g.filled = (g.filled||0) + 1;
+      summary = `${r.fromName} se suma a ${g.place} (${g.zone}) ${g.date||""} ${g.time||""} • Nivel ${g.level}`;
+      // Auto mensaje
+      const chatId = "chat_"+matchId;
+      state.chats[chatId] = state.chats[chatId] || [];
+      state.chats[chatId].push({from:"system", text:`Match confirmado. ${r.fromName} se suma al partido.`, at: nowISO()});
+    } else {
+      summary = `${r.fromName} aceptado (partido no encontrado)`;
+    }
+  } else {
+    const p = state.players.find(x=>x.id===r.playerId);
+    summary = `${r.toName} acepta invitación de ${r.fromName}.`;
+    const chatId = "chat_"+matchId;
+    state.chats[chatId] = state.chats[chatId] || [];
+    state.chats[chatId].push({from:"system", text:`Match confirmado. Coordinen por acá.`, at: nowISO()});
+  }
+
+  state.matches.unshift({
+    id: matchId,
+    reqId: r.id,
+    summary,
+    createdAt: nowISO(),
+    chatId: "chat_"+matchId
+  });
+
+  saveState();
+  renderRequests();
+  renderMatches();
+  toast("Aceptado ✅");
+  switchTab("matches");
+}
+
+function rejectReq(reqId){
+  const r = state.requests.find(x=>x.id===reqId);
+  if(!r || r.status!=="pendiente") return;
+  r.status = "rechazada";
+  saveState();
+  renderRequests();
+  toast("Rechazado");
+}
+
+function deleteGame(gameId){
+  state.games = state.games.filter(g=>g.id!==gameId);
+  saveState();
+  renderGames();
+  toast("Partido borrado");
+}
+
+function deleteMatch(matchId){
+  const m = state.matches.find(x=>x.id===matchId);
+  state.matches = state.matches.filter(x=>x.id!==matchId);
+  if(m && m.chatId) delete state.chats[m.chatId];
+  saveState();
+  renderMatches();
+  toast("Match borrado");
+}
+
+/** ======= Chat ======= */
+
+function openChat(chatId, title, sub){
+  activeChatId = chatId;
+  $("chatTitle").textContent = title;
+  $("chatSub").innerHTML = sub || "—";
+  $("chatModal").classList.add("open");
+  renderChat();
+}
+
+function closeChat(){
+  activeChatId = null;
+  $("chatModal").classList.remove("open");
+}
+
+function renderChat(){
+  const box = $("chatBox");
+  const msgs = state.chats[activeChatId] || [];
+  if(msgs.length === 0){
+    box.innerHTML = `<div class="small">Todavía no hablaron. Rompé el hielo: “¿llevan pechera?”</div>`;
+  } else {
+    box.innerHTML = msgs.map(m=>{
+      const isMe = m.from === state.me.id || m.from === "me";
+      const who = m.from === "system" ? "Sistema" : (isMe ? (state.me.name||"Yo") : "Otro");
+      const cls = isMe ? "msg me" : "msg";
+      return `
+        <div class="${cls}">
+          <div class="mmeta">${who} • ${m.at.split("T")[0]} ${m.at.split("T")[1].slice(0,5)}</div>
+          <div>${escapeHtml(m.text)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendMsg(){
+  const text = $("chatInput").value.trim();
+  if(!text || !activeChatId) return;
+  state.chats[activeChatId] = state.chats[activeChatId] || [];
+  state.chats[activeChatId].push({from: state.me.id, text, at: nowISO()});
+  $("chatInput").value = "";
+  saveState();
+  renderChat();
+}
+
+function escapeHtml(str){
+  return (str||"")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+/** ======= Export/Import ======= */
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "futfinder_export.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Exportado");
+}
+function importJSON(){
+  const inp = document.createElement("input");
+  inp.type = "file";
+  inp.accept = "application/json";
+  inp.onchange = async () => {
+    const file = inp.files[0];
+    if(!file) return;
+    const text = await file.text();
+    try{
+      const obj = JSON.parse(text);
+      if(!obj.me || !obj.games || !obj.players) throw new Error("Formato inválido");
+      state = obj;
+      saveState();
+      syncProfileUI();
+      renderAll();
+      toast("Importado");
+    }catch(e){
+      alert("No pude importar. Archivo inválido.");
+    }
+  };
+  inp.click();
+}
+
+function resetAll(){
+  if(!confirm("¿Resetear todo? Se borra el demo local.")) return;
+  localStorage.removeItem(LS_KEY);
+  state = loadState();
+  syncProfileUI();
+  renderAll();
+  toast("Reset OK");
+}
+
+function loadDemo(){
+  // crea data si está vacío o casi vacío
+  if(state.games.length + state.players.length > 3){
+    toast("Ya tenés datos");
+    return;
+  }
+  const p1 = {id: uid(), name:"Nico", zone:"Palermo", pos:"Arquero", level:"4", avail:"Hoy", now:"si", updatedAt: nowISO()};
+  const p2 = {id: uid(), name:"Lucho", zone:"Belgrano", pos:"Delantero", level:"3", avail:"Finde", now:"no", updatedAt: nowISO()};
+  const p3 = {id: uid(), name:"Sofi", zone:"Colegiales", pos:"Mediocampista", level:"2", avail:"Esta semana", now:"si", updatedAt: nowISO()};
+  state.players.unshift(p1,p2,p3);
+
+  const g1 = {id: uid(), ownerId: uid(), ownerName:"Los Martes FC", place:"Cancha San Martín", zone:"Palermo", date: todayPlus(0), time:"21:00", need:"1", filled:0, level:"3", note:"Tranqui pero con ganas. Llevar remera clara.", createdAt: nowISO()};
+  const g2 = {id: uid(), ownerId: uid(), ownerName:"Pibes del After", place:"F5 Arena", zone:"Belgrano", date: todayPlus(2), time:"20:30", need:"2", filled:1, level:"4", note:"Nivel medio/alto. Sin bardear al árbitro (no hay).", createdAt: nowISO()};
+  state.games.unshift(g1,g2);
+
+  saveState();
+  renderAll();
+  toast("Demo cargado");
+}
+function todayPlus(n){
+  const d = new Date();
+  d.setDate(d.getDate()+n);
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+
+/** ======= Event wiring ======= */
+
+document.querySelectorAll(".tab").forEach(el=>{
+  el.addEventListener("click", ()=> switchTab(el.dataset.tab));
+});
+
+$("btnSaveProfile").addEventListener("click", saveProfile);
+$("btnCreateGame").addEventListener("click", ()=>{
+  if(!($("pName").value.trim())) saveProfile(); // autoguarda
+  createGame();
+});
+$("btnApplyFilters").addEventListener("click", ()=> renderAll());
+$("btnQuickMatch").addEventListener("click", ()=>{
+  // Simple: se va a partidos y filtra con mi zona y nivel
+  $("fZone").value = state.me.zone || "";
+  $("fLevel").value = state.me.level || "";
+  renderAll();
+  switchTab("games");
+  toast("Buscando por tu zona/nivel");
+});
+
+$("btnDemo").addEventListener("click", loadDemo);
+$("btnExport").addEventListener("click", exportJSON);
+$("btnImport").addEventListener("click", importJSON);
+$("btnReset").addEventListener("click", resetAll);
+
+$("btnCloseChat").addEventListener("click", closeChat);
+$("btnSendMsg").addEventListener("click", sendMsg);
+$("chatInput").addEventListener("keydown", (e)=>{
+  if(e.key === "Enter") sendMsg();
+});
+
+// Delegación de clicks en listas
+document.addEventListener("click", (e)=>{
+  const btn = e.target.closest("button[data-action]");
+  if(!btn) return;
+  const action = btn.dataset.action;
+  const id = btn.dataset.id;
+
+  if(action === "joinGame") requestJoinGame(id);
+  if(action === "invitePlayer") invitePlayer(id);
+  if(action === "acceptReq") acceptReq(id);
+  if(action === "rejectReq") rejectReq(id);
+  if(action === "deleteGame") deleteGame(id);
+  if(action === "deleteMatch") deleteMatch(id);
+
+  if(action === "openChatGame"){
+    const g = state.games.find(x=>x.id===id);
+    const chatId = "chat_game_"+id;
+    state.chats[chatId] = state.chats[chatId] || [];
+    ensureSystemMsgOnce(chatId, `Chat del partido: ${g?.place || "Cancha"} (${g?.zone || "Zona"})`);
+    saveState();
+    openChat(chatId, `Chat — ${g?.place || "Partido"}`, `${g?.zone || ""} • ${g?.date || ""} ${g?.time || ""}`);
+  }
+
+  if(action === "openChatPlayer"){
+    const p = state.players.find(x=>x.id===id);
+    const chatId = "chat_player_"+id;
+    state.chats[chatId] = state.chats[chatId] || [];
+    ensureSystemMsgOnce(chatId, `Chat con ${p?.name || "Jugador"} (${p?.zone || "Zona"})`);
+    saveState();
+    openChat(chatId, `Chat — ${p?.name || "Jugador"}`, `${p?.zone || ""} • Pos: ${p?.pos || "-"} • Nivel: ${p?.level || "-"}`);
+  }
+
+  if(action === "openChatReq"){
+    const r = state.requests.find(x=>x.id===id);
+    if(!r){ toast("No existe"); return; }
+    const chatId = "chat_req_"+id;
+    state.chats[chatId] = state.chats[chatId] || [];
+    ensureSystemMsgOnce(chatId, `Conversación ligada a solicitud (${r.type}).`);
+    saveState();
+    openChat(chatId, `Chat — Solicitud`, `${r.fromName} → ${r.toName}`);
+  }
+
+  if(action === "openChatMatch"){
+    const m = state.matches.find(x=>x.id===id);
+    if(!m){ toast("No existe"); return; }
+    const chatId = m.chatId || ("chat_"+m.id);
+    state.chats[chatId] = state.chats[chatId] || [];
+    ensureSystemMsgOnce(chatId, `Chat del match. Coordinen hora, cancha y pechera (importante).`);
+    saveState();
+    openChat(chatId, `Chat — Match ✅`, m.summary);
+  }
+
+});
+
+/** ======= Init ======= */
+syncProfileUI();
+syncKPIs();
+setModeLabel();
+renderAll();
+</script>
+
+
+<script>
+/** ==========================
+ *  FuTfINDER — MVP local (mejorado)
+ *  - Permisos (borrar/aceptar solo dueño)
+ *  - Validaciones al publicar
+ *  - Cupo real (no aceptar si ya está completo)
+ *  - Orden por fecha/hora del partido
+ *  - Chats OK
+ *  ========================== */
+
+const LS_KEY = "futfinder_v1";
+const $ = (id) => document.getElementById(id);
+
+function nowISO(){ return new Date().toISOString(); }
+function uid(){
+  return "id_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+}
+function norm(s){ return (s || "").toString().trim().toLowerCase(); }
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 1600);
+}
+
+function loadState(){
+  const raw = localStorage.getItem(LS_KEY);
+  if(!raw){
+    return {
+      me: { id: uid(), name:"", zone:"", pos:"Mixto", level:"3", avail:"Esta semana", now:"no", createdAt: nowISO(), updatedAt: nowISO() },
+      players: [],
+      games: [],
+      requests: [],
+      matches: [],
+      chats: {}
+    };
+  }
+  try { return JSON.parse(raw); }
+  catch(e){
+    console.warn("State corrupto, reseteando", e);
+    localStorage.removeItem(LS_KEY);
+    return loadState();
+  }
+}
+function saveState(){
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+  syncKPIs();
+}
+
+let state = loadState();
+let activeTab = "games";
+let activeChatId = null;
+
+/** ===== Helpers “serios” ===== */
+
+function isOwnerGame(g){ return g && g.ownerId === state.me.id; }
+function isOwnerMatch(m){ return m && m.ownerId === state.me.id; }
+function canActOnRequest(r){ return r && r.toId === state.me.id; } // solo el receptor puede aceptar/rechazar
+
+function gameOpenSpots(g){
+  const need = parseInt(g.need,10) || 0;
+  const filled = parseInt(g.filled,10) || 0;
+  return Math.max(0, need - filled);
+}
+function parseGameDateTime(g){
+  // devuelve timestamp o Infinity si no hay fecha/hora
+  if(!g.date || !g.time) return Infinity;
+  const d = new Date(`${g.date}T${g.time}`);
+  const t = d.getTime();
+  return Number.isFinite(t) ? t : Infinity;
+}
+function escapeHtml(str){
+  return (str||"")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+function ensureSystemMsgOnce(chatId, text){
+  state.chats[chatId] = state.chats[chatId] || [];
+  const msgs = state.chats[chatId];
+  if(msgs.some(m => m.from === "system" && m.text === text)) return;
+  msgs.push({from:"system", text, at: nowISO()});
+}
+
+/** ===== UI sync ===== */
+
+function syncProfileUI(){
+  $("pName").value = state.me.name || "";
+  $("pZone").value = state.me.zone || "";
+  $("pPos").value = state.me.pos || "Mixto";
+  $("pLevel").value = state.me.level || "3";
+  $("pAvail").value = state.me.avail || "Esta semana";
+  $("pNow").value = state.me.now || "no";
+  $("pillStatus").innerHTML = `Estado: <strong>${state.me.now === "si" ? "Estoy para jugar" : "Normal"}</strong>`;
+}
+
+function upsertMeAsPlayer(){
+  const me = {
+    id: state.me.id,
+    name: state.me.name || "Jugador anónimo",
+    zone: state.me.zone || "Sin zona",
+    pos: state.me.pos,
+    level: state.me.level,
+    avail: state.me.avail,
+    now: state.me.now,
+    updatedAt: nowISO()
+  };
+  const idx = state.players.findIndex(p => p.id === me.id);
+  if(idx >= 0) state.players[idx] = me;
+  else state.players.unshift(me);
+}
+
+function syncKPIs(){
+  $("kGames").textContent = state.games.length.toString();
+  $("kPlayers").textContent = state.players.filter(p => p.now === "si").length.toString();
+  $("kMatches").textContent = state.matches.length.toString();
+}
+
+function setModeLabel(){
+  $("modeLabel").textContent = (activeTab === "players") ? "Busco jugador" : "Busco partido";
+}
+
+function switchTab(tab){
+  activeTab = tab;
+  setModeLabel();
+
+  document.querySelectorAll(".tab").forEach(el=>{
+    el.classList.toggle("active", el.dataset.tab === tab);
+  });
+  ["games","players","requests","matches"].forEach(t=>{
+    $("tab_"+t).style.display = (t===tab) ? "block" : "none";
+  });
+
+  renderAll();
+}
+
+/** ===== Filters ===== */
+
+function applyFilters(items, type){
+  const z = norm($("fZone").value);
+  const lvl = $("fLevel").value;
+
+  return items.filter(it=>{
+    const iz = norm(it.zone || "");
+    const passZone = !z || iz.includes(z);
+
+    let passLvl = true;
+    if(lvl){
+      passLvl = (String(it.level) === String(lvl));
+    }
+    return passZone && passLvl;
+  });
+}
+
+function badge(text, cls=""){ return `<span class="badge ${cls}">${text}</span>`; }
+
+/** ===== Render ===== */
+
+function formatGame(g){
+  const dt = (g.date && g.time) ? `${g.date} ${g.time}` : "Sin fecha";
+  const open = gameOpenSpots(g);
+  const canDelete = isOwnerGame(g);
+
+  return `
+    <div class="item">
+      <div class="meta">
+        <div class="title">${g.place || "Cancha"} — ${g.zone || "Zona"}</div>
+        <div class="sub">${dt} • Publicado por <b>${g.ownerName || "Grupo"}</b><br>${g.note ? g.note : ""}</div>
+        <div class="badges">
+          ${badge("Faltan "+open, open>0 ? "warn":"good")}
+          ${badge("Nivel "+g.level, "blue")}
+          ${badge("ID "+g.id.slice(-6), "")}
+          ${canDelete ? badge("Tu partido", "good") : ""}
+        </div>
+      </div>
+      <div class="right">
+        <button class="btn primary" data-action="joinGame" data-id="${g.id}" ${open<=0 ? "disabled" : ""}>Quiero entrar</button>
+        <button class="btn" data-action="openChatGame" data-id="${g.id}">Chat</button>
+        ${canDelete ? `<button class="btn danger" data-action="deleteGame" data-id="${g.id}">Borrar</button>` : ``}
+      </div>
+    </div>
+  `;
+}
+
+function formatPlayer(p){
+  return `
+    <div class="item">
+      <div class="meta">
+        <div class="title">${p.name || "Jugador"} — ${p.zone || "Zona"}</div>
+        <div class="sub">Posición: <b>${p.pos}</b> • Nivel: <b>${p.level}</b> • Disp: <b>${p.avail}</b></div>
+        <div class="badges">
+          ${badge(p.now === "si" ? "Para jugar ahora" : "No urgente", p.now==="si"?"good":"")}
+          ${badge("Pos "+p.pos, "")}
+          ${badge("ID "+p.id.slice(-6), "")}
+        </div>
+      </div>
+      <div class="right">
+        <button class="btn primary" data-action="invitePlayer" data-id="${p.id}">Invitar</button>
+        <button class="btn" data-action="openChatPlayer" data-id="${p.id}">Chat</button>
+      </div>
+    </div>
+  `;
+}
+
+function formatRequest(r){
+  const typeLabel = r.type === "join" ? "Solicitud para unirse" : "Invitación a jugador";
+  const status = r.status || "pendiente";
+  const statusBadge =
+    status === "pendiente" ? badge("Pendiente","warn") :
+    status === "aceptada" ? badge("Aceptada","good") :
+    badge("Rechazada","");
+
+  const canAct = canActOnRequest(r);
+
+  return `
+    <div class="item">
+      <div class="meta">
+        <div class="title">${typeLabel}</div>
+        <div class="sub">
+          <b>${r.fromName}</b> → <b>${r.toName}</b><br>
+          ${r.context || ""}
+        </div>
+        <div class="badges">
+          ${statusBadge}
+          ${badge("ID "+r.id.slice(-6))}
+          ${canAct ? badge("Te corresponde", "blue") : badge("Solo lectura", "")}
+        </div>
+      </div>
+      <div class="right">
+        ${status === "pendiente" ? (
+          canAct ? `
+            <button class="btn primary" data-action="acceptReq" data-id="${r.id}">Aceptar</button>
+            <button class="btn" data-action="rejectReq" data-id="${r.id}">Rechazar</button>
+          ` : `
+            <div class="small">No podés aceptar<br>(no sos el receptor)</div>
+          `
+        ) : `
+          <button class="btn" data-action="openChatReq" data-id="${r.id}">Chat</button>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function formatMatch(m){
+  const canDelete = isOwnerMatch(m);
+  return `
+    <div class="item">
+      <div class="meta">
+        <div class="title">Match confirmado ✅</div>
+        <div class="sub">${m.summary}</div>
+        <div class="badges">
+          ${badge("Creado "+m.createdAt.split("T")[0], "good")}
+          ${badge("ID "+m.id.slice(-6))}
+          ${canDelete ? badge("Tu match", "good") : ""}
+        </div>
+      </div>
+      <div class="right">
+        <button class="btn" data-action="openChatMatch" data-id="${m.id}">Chat</button>
+        ${canDelete ? `<button class="btn danger" data-action="deleteMatch" data-id="${m.id}">Borrar</button>` : ``}
+      </div>
+    </div>
+  `;
+}
+
+function renderAll(){
+  renderGames();
+  renderPlayers();
+  renderRequests();
+  renderMatches();
+}
+
+function renderGames(){
+  const list = $("gamesList");
+
+  // ordenar por fecha/hora del partido (asc). los sin fecha al final
+  const ordered = [...state.games].sort((a,b)=>{
+    const ta = parseGameDateTime(a);
+    const tb = parseGameDateTime(b);
+    if(ta === tb) return 0;
+    return ta < tb ? -1 : 1;
+  });
+
+  const items = applyFilters(ordered, "game");
+  if(items.length === 0){
+    list.innerHTML = `<div class="small">No hay partidos. Publicá uno y hacete el héroe del “me falta 1”.</div>`;
+    return;
+  }
+  list.innerHTML = items.map(formatGame).join("");
+}
+
+function renderPlayers(){
+  const list = $("playersList");
+  const items = applyFilters(state.players, "player");
+  if(items.length === 0){
+    list.innerHTML = `<div class="small">No hay jugadores “para jugar”. Guardá tu perfil y activá “Estoy para jugar ahora”.</div>`;
+    return;
+  }
+  list.innerHTML = items.map(formatPlayer).join("");
+}
+
+function renderRequests(){
+  const list = $("requestsList");
+  if(state.requests.length === 0){
+    list.innerHTML = `<div class="small">Todavía no hay solicitudes. Un poco de hambre de gol, por favor.</div>`;
+    return;
+  }
+  list.innerHTML = state.requests.map(formatRequest).join("");
+}
+
+function renderMatches(){
+  const list = $("matchesList");
+  if(state.matches.length === 0){
+    list.innerHTML = `<div class="small">Aún no hay matches. Tranquilo: Roma no se armó en un día… y el 5 tampoco.</div>`;
+    return;
+  }
+  list.innerHTML = state.matches.map(formatMatch).join("");
+}
+
+/** ===== Actions ===== */
+
+function saveProfile(){
+  state.me.name = $("pName").value.trim();
+  state.me.zone = $("pZone").value.trim();
+  state.me.pos = $("pPos").value;
+  state.me.level = $("pLevel").value;
+  state.me.avail = $("pAvail").value;
+  state.me.now = $("pNow").value;
+  state.me.updatedAt = nowISO();
+
+  if(!state.me.name) state.me.name = "Valen (sin nombre)";
+  if(!state.me.zone) state.me.zone = "Argentina (modo misterio)";
+
+  upsertMeAsPlayer();
+  saveState();
+  syncProfileUI();
+  renderAll();
+  toast("Perfil guardado");
+}
+
+function validateGameForm(){
+  const place = $("gPlace").value.trim();
+  const zone  = $("gZone").value.trim() || (state.me.zone || "");
+  const date  = $("gDate").value;
+  const time  = $("gTime").value;
+
+  // MVP serio: pedimos lo mínimo para que tenga sentido
+  if(!place){ toast("Poné la cancha/lugar"); $("gPlace").focus(); return false; }
+  if(!zone){ toast("Poné la zona"); $("gZone").focus(); return false; }
+  if(!date){ toast("Elegí el día"); $("gDate").focus(); return false; }
+  if(!time){ toast("Elegí la hora"); $("gTime").focus(); return false; }
+  return true;
+}
+
+function createGame(){
+  if(!validateGameForm()) return;
+
+  const g = {
+    id: uid(),
+    ownerId: state.me.id,
+    ownerName: state.me.name || "Grupo",
+    place: $("gPlace").value.trim(),
+    zone: $("gZone").value.trim() || (state.me.zone || "Zona"),
+    date: $("gDate").value,
+    time: $("gTime").value,
+    need: $("gNeed").value,
+    filled: 0,
+    level: $("gLevel").value,
+    note: $("gNote").value.trim(),
+    createdAt: nowISO()
+  };
+  state.games.unshift(g);
+  saveState();
+  renderGames();
+  toast("Partido publicado");
+}
+
+function requestJoinGame(gameId){
+  const g = state.games.find(x=>x.id===gameId);
+  if(!g){ toast("No existe"); return; }
+
+  const open = gameOpenSpots(g);
+  if(open <= 0){ toast("Ya está completo"); return; }
+
+  const r = {
+    id: uid(),
+    type: "join",
+    fromId: state.me.id,
+    fromName: state.me.name || "Jugador",
+    toId: g.ownerId,
+    toName: g.ownerName || "Grupo",
+    gameId: g.id,
+    status: "pendiente",
+    context: `Quiere sumarse a: <b>${g.place}</b> (${g.zone}) ${g.date||""} ${g.time||""} • Nivel ${g.level}`,
+    createdAt: nowISO()
+  };
+  state.requests.unshift(r);
+  saveState();
+  renderRequests();
+  toast("Solicitud enviada");
+  switchTab("requests");
+}
+
+function invitePlayer(playerId){
+  const p = state.players.find(x=>x.id===playerId);
+  if(!p){ toast("No existe"); return; }
+
+  const r = {
+    id: uid(),
+    type: "invite",
+    fromId: state.me.id,
+    fromName: state.me.name || "Grupo",
+    toId: p.id,
+    toName: p.name || "Jugador",
+    playerId: p.id,
+    status: "pendiente",
+    context: `Invitación desde <b>${state.me.zone||"Zona"}</b> • Pos buscada: ${state.me.pos} • Nivel aprox: ${state.me.level}`,
+    createdAt: nowISO()
+  };
+  state.requests.unshift(r);
+  saveState();
+  renderRequests();
+  toast("Invitación enviada");
+  switchTab("requests");
+}
+
+function acceptReq(reqId){
+  const r = state.requests.find(x=>x.id===reqId);
+  if(!r || r.status!=="pendiente"){ toast("No se puede"); return; }
+  if(!canActOnRequest(r)){ toast("No sos el receptor"); return; }
+
+  // si es join, chequeo cupo ANTES
+  if(r.type === "join"){
+    const g = state.games.find(x=>x.id===r.gameId);
+    if(!g){ toast("El partido ya no existe"); r.status="rechazada"; saveState(); renderRequests(); return; }
+    if(gameOpenSpots(g) <= 0){ toast("Ya se completó"); r.status="rechazada"; saveState(); renderRequests(); renderGames(); return; }
+  }
+
+  r.status = "aceptada";
+
+  const matchId = uid();
+  const chatId = "chat_"+matchId;
+  state.chats[chatId] = state.chats[chatId] || [];
+
+  let summary = "";
+
+  if(r.type === "join"){
+    const g = state.games.find(x=>x.id===r.gameId);
+    g.filled = (parseInt(g.filled,10) || 0) + 1;
+
+    summary = `${r.fromName} se suma a ${g.place} (${g.zone}) ${g.date||""} ${g.time||""} • Nivel ${g.level}`;
+    state.chats[chatId].push({from:"system", text:`Match confirmado. ${r.fromName} se suma al partido.`, at: nowISO()});
+  } else {
+    summary = `${r.toName} acepta invitación de ${r.fromName}.`;
+    state.chats[chatId].push({from:"system", text:`Match confirmado. Coordinen por acá.`, at: nowISO()});
+  }
+
+  state.matches.unshift({
+    id: matchId,
+    reqId: r.id,
+    summary,
+    createdAt: nowISO(),
+    chatId,
+    ownerId: state.me.id // el que acepta “administra” este match
+  });
+
+  saveState();
+  renderRequests();
+  renderMatches();
+  renderGames();
+  toast("Aceptado ✅");
+  switchTab("matches");
+}
+
+function rejectReq(reqId){
+  const r = state.requests.find(x=>x.id===reqId);
+  if(!r || r.status!=="pendiente"){ toast("No se puede"); return; }
+  if(!canActOnRequest(r)){ toast("No sos el receptor"); return; }
+  r.status = "rechazada";
+  saveState();
+  renderRequests();
+  toast("Rechazado");
+}
+
+function deleteGame(gameId){
+  const g = state.games.find(x=>x.id===gameId);
+  if(!g){ toast("No existe"); return; }
+  if(!isOwnerGame(g)){ toast("No podés borrar (no sos el dueño)"); return; }
+
+  // borro solicitudes asociadas para evitar “fantasmas”
+  state.requests = state.requests.filter(r => r.gameId !== gameId);
+  state.games = state.games.filter(x=>x.id!==gameId);
+
+  saveState();
+  renderGames();
+  renderRequests();
+  toast("Partido borrado");
+}
+
+function deleteMatch(matchId){
+  const m = state.matches.find(x=>x.id===matchId);
+  if(!m){ toast("No existe"); return; }
+  if(!isOwnerMatch(m)){ toast("No podés borrar (no sos el dueño)"); return; }
+
+  state.matches = state.matches.filter(x=>x.id!==matchId);
+  if(m.chatId) delete state.chats[m.chatId];
+
+  saveState();
+  renderMatches();
+  toast("Match borrado");
+}
+
+/** ===== Chat ===== */
+
+function openChat(chatId, title, sub){
+  activeChatId = chatId;
+  $("chatTitle").textContent = title;
+  $("chatSub").innerHTML = sub || "—";
+  $("chatModal").classList.add("open");
+  renderChat();
+}
+function closeChat(){
+  activeChatId = null;
+  $("chatModal").classList.remove("open");
+}
+function renderChat(){
+  const box = $("chatBox");
+  const msgs = state.chats[activeChatId] || [];
+  if(msgs.length === 0){
+    box.innerHTML = `<div class="small">Todavía no hablaron. Rompé el hielo: “¿llevan pechera?”</div>`;
+  } else {
+    box.innerHTML = msgs.map(m=>{
+      const isMe = m.from === state.me.id || m.from === "me";
+      const who = m.from === "system" ? "Sistema" : (isMe ? (state.me.name||"Yo") : "Otro");
+      const cls = isMe ? "msg me" : "msg";
+      return `
+        <div class="${cls}">
+          <div class="mmeta">${who} • ${m.at.split("T")[0]} ${m.at.split("T")[1].slice(0,5)}</div>
+          <div>${escapeHtml(m.text)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+  box.scrollTop = box.scrollHeight;
+}
+function sendMsg(){
+  const text = $("chatInput").value.trim();
+  if(!text || !activeChatId) return;
+  state.chats[activeChatId] = state.chats[activeChatId] || [];
+  state.chats[activeChatId].push({from: state.me.id, text, at: nowISO()});
+  $("chatInput").value = "";
+  saveState();
+  renderChat();
+}
+
+/** ===== Export/Import/Reset/Demo ===== */
+
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "futfinder_export.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Exportado");
+}
+function importJSON(){
+  const inp = document.createElement("input");
+  inp.type = "file";
+  inp.accept = "application/json";
+  inp.onchange = async () => {
+    const file = inp.files[0];
+    if(!file) return;
+    const text = await file.text();
+    try{
+      const obj = JSON.parse(text);
+      if(!obj.me || !obj.games || !obj.players) throw new Error("Formato inválido");
+      state = obj;
+      saveState();
+      syncProfileUI();
+      renderAll();
+      toast("Importado");
+    }catch(e){
+      alert("No pude importar. Archivo inválido.");
+    }
+  };
+  inp.click();
+}
+function resetAll(){
+  if(!confirm("¿Resetear todo? Se borra el demo local.")) return;
+  localStorage.removeItem(LS_KEY);
+  state = loadState();
+  syncProfileUI();
+  renderAll();
+  toast("Reset OK");
+}
+function todayPlus(n){
+  const d = new Date();
+  d.setDate(d.getDate()+n);
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+function loadDemo(){
+  if(state.games.length + state.players.length > 3){
+    toast("Ya tenés datos");
+    return;
+  }
+
+  const p1 = {id: uid(), name:"Nico", zone:"Palermo", pos:"Arquero", level:"4", avail:"Hoy", now:"si", updatedAt: nowISO()};
+  const p2 = {id: uid(), name:"Lucho", zone:"Belgrano", pos:"Delantero", level:"3", avail:"Finde", now:"no", updatedAt: nowISO()};
+  const p3 = {id: uid(), name:"Sofi", zone:"Colegiales", pos:"Mediocampista", level:"2", avail:"Esta semana", now:"si", updatedAt: nowISO()};
+  state.players.unshift(p1,p2,p3);
+
+  const ownerA = uid();
+  const ownerB = uid();
+  const g1 = {id: uid(), ownerId: ownerA, ownerName:"Los Martes FC", place:"Cancha San Martín", zone:"Palermo", date: todayPlus(0), time:"21:00", need:"1", filled:0, level:"3", note:"Tranqui pero con ganas. Llevar remera clara.", createdAt: nowISO()};
+  const g2 = {id: uid(), ownerId: ownerB, ownerName:"Pibes del After", place:"F5 Arena", zone:"Belgrano", date: todayPlus(2), time:"20:30", need:"2", filled:1, level:"4", note:"Nivel medio/alto. Sin bardear al árbitro (no hay).", createdAt: nowISO()};
+  state.games.unshift(g1,g2);
+
+  saveState();
+  renderAll();
+  toast("Demo cargado");
+}
+
+/** ===== Wiring ===== */
+
+document.querySelectorAll(".tab").forEach(el=>{
+  el.addEventListener("click", ()=> switchTab(el.dataset.tab));
+});
+
+$("btnSaveProfile").addEventListener("click", saveProfile);
+$("btnCreateGame").addEventListener("click", ()=>{
+  if(!($("pName").value.trim())) saveProfile();
+  createGame();
+});
+
+$("btnApplyFilters").addEventListener("click", ()=> renderAll());
+$("btnQuickMatch").addEventListener("click", ()=>{
+  $("fZone").value = state.me.zone || "";
+  $("fLevel").value = state.me.level || "";
+  renderAll();
+  switchTab("games");
+  toast("Buscando por tu zona/nivel");
+});
+
+$("btnDemo").addEventListener("click", loadDemo);
+$("btnExport").addEventListener("click", exportJSON);
+$("btnImport").addEventListener("click", importJSON);
+$("btnReset").addEventListener("click", resetAll);
+
+$("btnCloseChat").addEventListener("click", closeChat);
+$("btnSendMsg").addEventListener("click", sendMsg);
+$("chatInput").addEventListener("keydown", (e)=>{ if(e.key === "Enter") sendMsg(); });
+
+document.addEventListener("click", (e)=>{
+  const btn = e.target.closest("button[data-action]");
+  if(!btn) return;
+
+  const action = btn.dataset.action;
+  const id = btn.dataset.id;
+
+  if(action === "joinGame") requestJoinGame(id);
+  if(action === "invitePlayer") invitePlayer(id);
+  if(action === "acceptReq") acceptReq(id);
+  if(action === "rejectReq") rejectReq(id);
+  if(action === "deleteGame") deleteGame(id);
+  if(action === "deleteMatch") deleteMatch(id);
+
+  if(action === "openChatGame"){
+    const g = state.games.find(x=>x.id===id);
+    const chatId = "chat_game_"+id;
+    state.chats[chatId] = state.chats[chatId] || [];
+    ensureSystemMsgOnce(chatId, `Chat del partido: ${g ? `${g.place} (${g.zone})` : "Partido"}`);
+    saveState();
+    openChat(chatId, `Chat — ${g ? g.place : "Partido"}`, `${g ? g.zone : ""} • ${g ? (g.date+" "+g.time) : ""}`);
+  }
+
+  if(action === "openChatPlayer"){
+    const p = state.players.find(x=>x.id===id);
+    const chatId = "chat_player_"+id;
+    state.chats[chatId] = state.chats[chatId] || [];
+    ensureSystemMsgOnce(chatId, `Chat con ${p ? p.name : "Jugador"}.`);
+    saveState();
+    openChat(chatId, `Chat — ${p ? p.name : "Jugador"}`, `${p ? p.zone : ""} • Pos: ${p ? p.pos : "-"} • Nivel: ${p ? p.level : "-"}`);
+  }
+
+  if(action === "openChatReq"){
+    const r = state.requests.find(x=>x.id===id);
+    if(!r){ toast("No existe"); return; }
+    const chatId = "chat_req_"+id;
+    state.chats[chatId] = state.chats[chatId] || [];
+    ensureSystemMsgOnce(chatId, `Conversación ligada a solicitud (${r.type}).`);
+    saveState();
+    openChat(chatId, `Chat — Solicitud`, `${r.fromName} → ${r.toName}`);
+  }
+
+  if(action === "openChatMatch"){
+    const m = state.matches.find(x=>x.id===id);
+    if(!m){ toast("No existe"); return; }
+    const chatId = m.chatId || ("chat_"+m.id);
+    state.chats[chatId] = state.chats[chatId] || [];
+    ensureSystemMsgOnce(chatId, `Chat del match. Coordinen hora, cancha y pechera.`);
+    saveState();
+    openChat(chatId, `Chat — Match ✅`, m.summary);
+  }
+});
+
+/** ===== Init ===== */
+syncProfileUI();
+syncKPIs();
+setModeLabel();
+renderAll();
+</script>
